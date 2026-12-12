@@ -105,9 +105,20 @@ while let Some(ev) = stream.next().await {
 
 ### Attach to a running browser
 
+Start Chrome with a dedicated profile, for example
+`google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/chromist-profile`.
+Read Chrome's browser-level WebSocket URL from `webSocketDebuggerUrl`:
+
+```sh
+curl --fail --silent --show-error http://127.0.0.1:9222/json/version
+```
+
+Set `CHROME_CDP_URL` to that field. If your browser provider already supplies
+an endpoint, set it to the full `wss://` URL, including its path and any query
+string. Keep credential-bearing URLs private.
+
 ```rust
-// Start Chrome with: google-chrome --remote-debugging-port=9222
-let browser = Browser::connect("ws://localhost:9222/json").await?;
+let browser = Browser::connect(std::env::var("CHROME_CDP_URL")?).await?;
 ```
 
 ### CDP Protocol Revision
